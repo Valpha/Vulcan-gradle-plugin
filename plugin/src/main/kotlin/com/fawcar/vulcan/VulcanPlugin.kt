@@ -1,4 +1,4 @@
-package io.github.valpha
+package com.fawcar.vulcan
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project

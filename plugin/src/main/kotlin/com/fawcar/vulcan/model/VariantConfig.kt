@@ -1,7 +1,7 @@
-package io.github.valpha.model
+package com.fawcar.vulcan.model
 
 import com.android.build.api.dsl.ApplicationProductFlavor
-import io.github.valpha.utility.taggedError
+import com.fawcar.vulcan.utility.taggedError
 import org.gradle.api.Action
 import org.gradle.api.Named
 import org.gradle.api.NamedDomainObjectContainer
@@ -45,6 +45,20 @@ abstract class VariantConfig @Inject constructor(
 
     fun flavorConfig(action: Action<ApplicationProductFlavor>) {
         flavorConfig.set(action)
+    }
+
+    /**
+     * 额外的源码集名称列表
+     * 用于为 variant 添加额外的源码目录，实现代码共享
+     * 例如: extraSourceSets.add("platform1") 将添加 src/platform1/java, src/platform1/res 等
+     */
+    @get:Input
+    @get:Optional
+    abstract val extraSourceSets: SetProperty<String>
+
+    // 便捷方法，允许 DSL 风格配置
+    fun extraSourceSets(vararg names: String) {
+        extraSourceSets.addAll(*names)
     }
 }
 

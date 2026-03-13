@@ -1,4 +1,4 @@
-package io.github.valpha.model
+package com.fawcar.vulcan.model
 
 import org.gradle.api.Named
 

@@ -29,7 +29,7 @@ Apply the plugin in your project's root `build.gradle.kts` file:
 ```kotlin
 // build.gradle.kts
 plugins {
-    id("io.github.valpha.vulcan") version "1.0"
+    id("com.fawcar.vulcan") version "1.0"
 }
 ```
 

@@ -1,14 +1,14 @@
-package io.github.valpha
+package com.fawcar.vulcan
 
 import com.android.build.api.dsl.ApplicationProductFlavor
 import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.variant.AndroidComponentsExtension
 import com.android.build.gradle.AppPlugin
 import com.android.build.gradle.BasePlugin
-import io.github.valpha.model.VulcanConfigExtension
-import io.github.valpha.utility.VULCAN_VARIANT_DIMENSION
-import io.github.valpha.utility.VulcanAttr
-import io.github.valpha.utility.log
+import com.fawcar.vulcan.model.VulcanConfigExtension
+import com.fawcar.vulcan.utility.VULCAN_VARIANT_DIMENSION
+import com.fawcar.vulcan.utility.VulcanAttr
+import com.fawcar.vulcan.utility.log
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
@@ -69,6 +69,34 @@ private fun Project.configVariantDimensionConfigurations(
 
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            // 配置额外源码集
+            vulcanConfig.variants.forEach { variant ->
+                // 只处理当前模块的 variant
+                if (variant.targetModule.get() != this@configVariantDimensionConfigurations) return@forEach
+
+                val extraSourceSetNames = variant.extraSourceSets.orNull ?: emptySet()
+                if (extraSourceSetNames.isNotEmpty()) {
+                    val variantSourceSet = sourceSets.findByName(variant.name)
+                    if (variantSourceSet != null) {
+                        extraSourceSetNames.forEach { sourceSetName ->
+                            // 直接添加源码目录
+                            val baseDir = "src/$sourceSetName"
+                            variantSourceSet.java.srcDir("$baseDir/java")
+                            variantSourceSet.java.srcDir("$baseDir/kotlin")
+                            variantSourceSet.res.srcDir("$baseDir/res")
+                            variantSourceSet.assets.srcDir("$baseDir/assets")
+                            variantSourceSet.jniLibs.srcDir("$baseDir/jniLibs")
+                            variantSourceSet.aidl.srcDir("$baseDir/aidl")
+                            variantSourceSet.renderscript.srcDir("$baseDir/rs")
+                            variantSourceSet.shaders.srcDir("$baseDir/shaders")
+                            variantSourceSet.mlModels.srcDir("$baseDir/ml")
+
+                            "Configured extra source directories from [$sourceSetName] for variant [${variant.name}]".log("configureExtraSourceSets")
                         }
                     }
                 }
