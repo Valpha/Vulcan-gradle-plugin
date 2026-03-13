@@ -76,8 +76,8 @@ private fun Project.configVariantDimensionConfigurations(
 
             // 配置额外源码集
             vulcanConfig.variants.forEach { variant ->
-                // 只处理当前模块的 variant
-                if (variant.targetModule.get() != this@configVariantDimensionConfigurations) return@forEach
+//                // 只处理当前模块的 variant--->都要配置
+//                if (variant.targetModule.get() != this@configVariantDimensionConfigurations) return@forEach
 
                 val extraSourceSetNames = variant.extraSourceSets.orNull ?: emptySet()
                 if (extraSourceSetNames.isNotEmpty()) {
