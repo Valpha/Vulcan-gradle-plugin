@@ -1,0 +1,30 @@
+include:
+  - remote: "http://10.170.8.35:8077/scm/pipeline-template/-/raw/main/kit-pipeline-template.yml"
+
+variables:
+  BUILD_COMMAND: "./gradlew build"
+  GET_VERSION_COMMAND: "grep '^version =' plugin/build.gradle.kts | sed 's/.*: \"\\(.*\\)\".*/\\1/' | sed 's/-SNAPSHOT//'"
+  ARTIFACT_NAME: "${CI_PROJECT_NAME}"
+
+stages:
+  - build
+  - publish
+  - deploy
+  - notify
+
+build-job:
+  extends: .build-base
+  artifacts:
+    paths:
+      - "plugin/build/libs/*.jar"
+    expire_in: 1 week
+    name: "vulcan-plugin"
+
+publish-job:
+  extends: .publish-base
+
+deploy-job:
+  extends: .deploy-base
+
+notify-job:
+  extends: .dingtalk-notify-base

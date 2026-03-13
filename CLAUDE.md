@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew test
 
 # Run a single test class
-./gradlew test --tests "io.github.VulcanPluginTest"
+./gradlew test --tests "com.fawcar.vulcan.VulcanPluginTest"
 
 # Publish to local Maven repository (for testing)
 ./gradlew publishToMavenLocal
@@ -76,6 +76,6 @@ The `testProject/` directory contains a working example with:
 ## Publishing
 
 The plugin is configured for publication via Gradle Plugin Portal and custom Maven repositories:
-- Plugin ID: `io.github.valpha.vulcan`
-- Group: `io.github.valpha.vulcan`
+- Plugin ID: `com.fawcar.vulcan`
+- Group: `com.fawcar.vulcan`
 - Version defined in `plugin/build.gradle.kts`

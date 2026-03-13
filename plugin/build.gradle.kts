@@ -30,16 +30,17 @@ testing {
     }
 }
 
-group = "io.github.valpha.vulcan"
-version = "1.0.1"
+group = "com.fawcar.vulcan"
+// 支持通过 -Pbuild.publish.version 动态设置版本号（CI 流水线使用）
+version = (findProperty("build.publish.version") as String?) ?: "1.0.2-SNAPSHOT"
 base.archivesName = "vulcan-plugin"
 
 gradlePlugin {
     vcsUrl.set("https://github.com/Valpha/Vulcan-gradle-plugin")
     website.set("https://github.com/Valpha/Vulcan-gradle-plugin")
     val vulcan by plugins.creating {
-        id = "io.github.valpha.vulcan"
-        implementationClass = "io.github.valpha.VulcanPlugin"
+        id = "com.fawcar.vulcan"
+        implementationClass = "com.fawcar.vulcan.VulcanPlugin"
         displayName = "Vulcan Gradle Plugin"
         description = "A Gradle plugin for Android project modularization and flavor management."
         tags = listOf("Android", "Vulcan", "modularization", "flavor", "clean architecture")
@@ -61,8 +62,10 @@ publishing {
             name = "bestune"
             url = uri("http://10.170.8.35:8077/api/v4/projects/311/packages/maven")
             credentials(HttpHeaderCredentials::class) {
-                name = "Private-Token"
-                value = findProperty("vulcanPublishToken") as String?
+                name = "Job-Token"
+                // 优先使用 deployToken（CI 流水线注入），其次使用 vulcanPublishToken（本地开发）
+                value = (findProperty("deployToken") as String?)
+                    ?: (findProperty("vulcanPublishToken") as String?)
                 isAllowInsecureProtocol = true
             }
             authentication {

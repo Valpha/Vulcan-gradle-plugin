@@ -29,7 +29,7 @@ Vulcan 的诞生正是为了解决这些痛点。它将 **接口-实现** 的关
 ```kotlin
 // build.gradle.kts
 plugins {
-    id("io.github.valpha.vulcan") version "1.0"
+    id("com.fawcar.vulcan") version "1.0"
 }
 ```
 

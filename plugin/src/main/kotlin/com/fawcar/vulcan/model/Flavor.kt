@@ -1,4 +1,4 @@
-package io.github.valpha.model
+package com.fawcar.vulcan.model
 
 import com.android.build.api.dsl.LibraryProductFlavor
 import org.gradle.api.Action

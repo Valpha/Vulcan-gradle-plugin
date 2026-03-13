@@ -1,14 +1,14 @@
-package io.github.valpha
+package com.fawcar.vulcan
 
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
-import io.github.valpha.model.FlavorDimensionConfig
+import com.fawcar.vulcan.model.FlavorDimensionConfig
 import org.gradle.kotlin.dsl.create
-import io.github.valpha.model.VulcanConfigExtension
-import io.github.valpha.model.findProjectByName
-import io.github.valpha.utility.log
-import io.github.valpha.utility.logState
-import io.github.valpha.utility.require
-import io.github.valpha.utility.taggedRequire
+import com.fawcar.vulcan.model.VulcanConfigExtension
+import com.fawcar.vulcan.model.findProjectByName
+import com.fawcar.vulcan.utility.log
+import com.fawcar.vulcan.utility.logState
+import com.fawcar.vulcan.utility.require
+import com.fawcar.vulcan.utility.taggedRequire
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Project
 import org.gradle.api.logging.LogLevel

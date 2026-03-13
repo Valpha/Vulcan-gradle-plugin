@@ -1,4 +1,4 @@
-package io.github.valpha.utility
+package com.fawcar.vulcan.utility
 
 import org.gradle.api.attributes.Attribute
 

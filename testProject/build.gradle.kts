@@ -1,7 +1,7 @@
 plugins {
     id("com.android.library") version "8.12.3" apply false
     id("com.android.application") version "8.12.3" apply false
-    id("io.github.valpha.vulcan") version "1.0"
+    id("com.fawcar.vulcan") version "1.0"
 }
 
 

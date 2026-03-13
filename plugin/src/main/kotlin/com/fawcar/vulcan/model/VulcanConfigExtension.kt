@@ -1,6 +1,6 @@
-package io.github.valpha.model
+package com.fawcar.vulcan.model
 
-import io.github.valpha.utility.taggedError
+import com.fawcar.vulcan.utility.taggedError
 import org.gradle.api.Project
 import org.gradle.api.model.ObjectFactory
 import org.gradle.kotlin.dsl.domainObjectContainer
