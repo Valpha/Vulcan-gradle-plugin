@@ -3,7 +3,6 @@ package com.fawcar.vulcan
 import com.android.build.api.dsl.ApplicationProductFlavor
 import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.variant.AndroidComponentsExtension
-import com.android.build.gradle.AppPlugin
 import com.android.build.gradle.BasePlugin
 import com.fawcar.vulcan.model.VulcanConfigExtension
 import com.fawcar.vulcan.utility.VULCAN_VARIANT_DIMENSION
@@ -12,19 +11,33 @@ import com.fawcar.vulcan.utility.log
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
-import org.gradle.kotlin.dsl.hasPlugin
 import org.gradle.kotlin.dsl.withType
 
 internal fun Project.configureSubModuleProjectVulcan() {
     this.displayName.log("setup")
 
-    // add module name to root vulcan config
-    getRootVulcanConfig().modules += this
+    val vulcanConfig = getRootVulcanConfig()
+
+    // add module to root vulcan config
+    vulcanConfig.modules += this
 
 
 
     afterEvaluate {
         val vulcanConfig = getRootVulcanConfig()
+        // Check if module is excluded
+        val isExcluded = vulcanConfig.exclude.get().any { excludePath ->
+            try {
+                rootProject.project(excludePath) == this
+            } catch (e: Exception) {
+                false
+            }
+        }
+
+        if (isExcluded) {
+            "Module [$path] is excluded - skipping Vulcan configuration".log("exclude")
+            return@afterEvaluate
+        }
 
         plugins.withType<BasePlugin> {
             val androidComponent = extensions.getByType(AndroidComponentsExtension::class)
@@ -64,8 +77,13 @@ private fun Project.configVariantDimensionConfigurations(
                         if (variant.targetModule.get() == this@configVariantDimensionConfigurations) {
                             dependencies {
                                 variant.featuresMenu.get().forEach { selectFeature ->
-                                    add("${variant.name}Implementation", selectFeature.targetModule.get())
-                                    "feature[${selectFeature.name}] added to module[${name}] at variant[${variant.name}]".log("configVariants")
+                                    add(
+                                        "${variant.name}Implementation",
+                                        selectFeature.targetModule.get()
+                                    )
+                                    "feature[${selectFeature.name}] added to module[${name}] at variant[${variant.name}]".log(
+                                        "configVariants"
+                                    )
 
                                 }
                             }
@@ -96,7 +114,9 @@ private fun Project.configVariantDimensionConfigurations(
                             variantSourceSet.shaders.srcDir("$baseDir/shaders")
                             variantSourceSet.mlModels.srcDir("$baseDir/ml")
 
-                            "Configured extra source directories from [$sourceSetName] for variant [${variant.name}]".log("configureExtraSourceSets")
+                            "Configured extra source directories from [$sourceSetName] for variant [${variant.name}]".log(
+                                "configureExtraSourceSets"
+                            )
                         }
                     }
                 }
