@@ -9,6 +9,21 @@ import javax.inject.Inject
 
 open class VulcanConfigExtension @Inject constructor(objectFactory: ObjectFactory) {
     internal val modules: MutableSet<Project> = mutableSetOf()
+
+    /**
+     * Modules to exclude from Vulcan's variant/flavor configuration.
+     * These modules will not participate in Vulcan's build setup.
+     *
+     * Example:
+     * ```
+     * vulcan {
+     *     exclude.add(":common-base")
+     *     exclude.addAll(listOf(":network-lib", ":legacy-module"))
+     * }
+     * ```
+     */
+    val exclude: MutableSet<String> = mutableSetOf()
+
     val flavorDimensions = objectFactory.domainObjectContainer(FlavorDimensionConfig::class)
     val variants = objectFactory.domainObjectContainer(VariantConfig::class) {
         objectFactory.newInstance<VariantConfig>(it)

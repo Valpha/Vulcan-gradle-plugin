@@ -18,8 +18,24 @@ import org.gradle.kotlin.dsl.withType
 internal fun Project.configureSubModuleProjectVulcan() {
     this.displayName.log("setup")
 
-    // add module name to root vulcan config
-    getRootVulcanConfig().modules += this
+    val vulcanConfig = getRootVulcanConfig()
+
+    // Check if module is excluded
+    val isExcluded = vulcanConfig.exclude.any { excludePath ->
+        try {
+            rootProject.project(excludePath) == this
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    if (isExcluded) {
+        "Module [$path] is excluded - skipping Vulcan configuration".log("exclude")
+        return
+    }
+
+    // add module to root vulcan config
+    vulcanConfig.modules += this
 
 
 
