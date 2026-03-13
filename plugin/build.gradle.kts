@@ -32,7 +32,7 @@ testing {
 
 group = "com.fawcar.vulcan"
 // 支持通过 -Pbuild.publish.version 动态设置版本号（CI 流水线使用）
-version = (findProperty("build.publish.version") as String?) ?: "1.0.2-SNAPSHOT"
+version = (findProperty("build.publish.version") as String?) ?: "1.0.3-SNAPSHOT"
 base.archivesName = "vulcan-plugin"
 
 gradlePlugin {
