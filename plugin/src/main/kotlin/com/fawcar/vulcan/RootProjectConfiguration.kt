@@ -25,7 +25,7 @@ internal fun Project.configureRootProjectVulcan() {
         "vulcan.config.variants: ${config.variants.map { it.name }}".log(tag)
         "vulcan.config.features: ${config.features.map { it.name }}".log(tag)
         "vulcan.config.modules: ${config.modules.map { it.name }}".log(tag)
-        "vulcan.config.exclude: ${config.exclude}".log(tag)
+        "vulcan.config.exclude: ${config.exclude.get()}".log(tag)
 
         // resolve flavor module mapping
         resolveFlavorVariantsModuleMapping(config)
