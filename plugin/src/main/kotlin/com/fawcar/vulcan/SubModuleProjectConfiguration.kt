@@ -45,7 +45,7 @@ internal fun Project.configureSubModuleProjectVulcan() {
             if (vulcanConfig.flavorDimensions.any { it.targetModule.get() == this@configureSubModuleProjectVulcan }) {
                 // Flavor dimension module, used to define flavor dimension and provide variants.
                 disableUnusedVariants(androidComponent, vulcanConfig)
-                setAttrProducerConfigurations(androidComponent, vulcanConfig)
+//                setAttrProducerConfigurations(androidComponent, vulcanConfig)
             } else if (vulcanConfig.flavorDimensions.flatMap { it.flavors.map { it.targetModule.get() } }
                     .any { it == this@configureSubModuleProjectVulcan }) {
                 // Flavor module, used to implement flavor dimensions. No need to config variant dimension.
@@ -72,6 +72,11 @@ private fun Project.configVariantDimensionConfigurations(
                         this.dimension = VULCAN_VARIANT_DIMENSION
                         if (this@configVariantDimensionConfigurations == variant.targetModule.get() && this is ApplicationProductFlavor) {
                             variant.flavorConfig.orNull?.execute(this)
+                        }
+
+                        // 配置变体维度缺失时的解决策略
+                        variant.flavorMenu.get().forEach { (flavorDimension, selectFlavor) ->
+                            missingDimensionStrategy(flavorDimension, selectFlavor)
                         }
 
                         if (variant.targetModule.get() == this@configVariantDimensionConfigurations) {
@@ -119,72 +124,6 @@ private fun Project.configVariantDimensionConfigurations(
                             )
                         }
                     }
-                }
-            }
-        }
-    }
-
-}
-
-
-private fun Project.setAttrConsumerConfigurations(
-    androidComponent: AndroidComponentsExtension<*, *, *>,
-    vulcanConfig: VulcanConfigExtension
-) {
-    androidComponent.onVariants { variant ->
-        // ======================
-        // 1. Consumer 属性（作用于 app、feature 等）
-        // ======================
-        val chosenVariant = variant.productFlavors
-            .find { it.first == VULCAN_VARIANT_DIMENSION }?.second
-            ?.takeIf { it in vulcanConfig.variants.map { it.name } }
-            ?: run {
-                return@onVariants
-            }
-
-        // --- 给 compile / runtime classpath 添加 consumer 属性
-        listOf(
-            variant.compileConfiguration,
-            variant.runtimeConfiguration
-        ).forEach { cfg ->
-            cfg.attributes.attribute(VulcanAttr, chosenVariant)
-            "Added CONSUMER attr to ${cfg.name}".log("setAttrConsumerConfigurations")
-        }
-    }
-
-}
-
-private fun Project.setAttrProducerConfigurations(
-    androidComponent: AndroidComponentsExtension<*, *, *>,
-    vulcanConfig: VulcanConfigExtension
-) {
-    val tag = "configProducerModule"
-    androidComponent.onVariants { variant ->
-        val selectedVariant = vulcanConfig.variants.find { variantConfig ->
-            val variantMenu = variantConfig.flavorMenu.get()
-            variant.productFlavors.all { variantMenu.contains(it.first) && variantMenu[it.first] == it.second }
-        } ?: run {
-            return@onVariants
-        }
-
-        "Module [${name}] Variant [${variant.name}] configuration matched VariantConfig[${selectedVariant.name}].".log(
-            tag
-        )
-
-        vulcanConfig.flavorDimensions.forEach { flavorDimensionConfig ->
-            if (flavorDimensionConfig.targetModule.get() == this) {
-
-                // 1. 找到 producer configurations
-                val producerConfigurations = listOf(
-                    "${variant.name}ApiElements",
-                    "${variant.name}RuntimeElements"
-                ).mapNotNull { name ->
-                    configurations.findByName(name)
-                }
-
-                // 2. 给这些 configuration 附加你希望生产的 attribute
-                producerConfigurations.forEach { config ->
-                    config.attributes.attribute(VulcanAttr, selectedVariant.name)
                 }
             }
         }
